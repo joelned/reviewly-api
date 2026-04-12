@@ -1,6 +1,7 @@
 {
   "info": {
     "name": "Reviewly API",
+    "description": "Protected endpoints rely on the access_token cookie set by /api/auth/login or /api/auth/verify-email. In Postman, keep the cookie jar enabled for localhost:8000.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -8,7 +9,7 @@
       "name": "Auth",
       "item": [
         {
-          "name": "Register",
+          "name": "Register Submitter",
           "request": {
             "method": "POST",
             "header": [
@@ -17,9 +18,34 @@
                 "value": "application/json"
               }
             ],
+            "description": "Creates an unverified submitter account and triggers the verification email flow.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"test@gmail.com\",\n  \"username\": \"testuser\",\n  \"password\": \"password123\",\n  \"role\": \"submitter\"\n}"
+              "raw": "{\n  \"email\": \"submitter@example.com\",\n  \"username\": \"submitteruser\",\n  \"password\": \"password123\",\n  \"role\": \"submitter\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8000/api/auth/register",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Register Reviewer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Creates an unverified reviewer account and triggers the verification email flow.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"reviewer@example.com\",\n  \"username\": \"revieweruser\",\n  \"password\": \"password123\",\n  \"role\": \"reviewer\"\n}"
             },
             "url": {
               "raw": "http://localhost:8000/api/auth/register",
@@ -40,9 +66,10 @@
                 "value": "application/json"
               }
             ],
+            "description": "Verifies the account and sets the auth cookies used by protected routes.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"test@gmail.com\",\n  \"code\": \"123456\"\n}"
+              "raw": "{\n  \"email\": \"submitter@example.com\",\n  \"code\": \"123456\"\n}"
             },
             "url": {
               "raw": "http://localhost:8000/api/auth/verify-email",
@@ -63,9 +90,10 @@
                 "value": "application/json"
               }
             ],
+            "description": "Logs in a verified user and sets the access_token and refresh_token cookies.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"test@gmail.com\",\n  \"password\": \"password123\"\n}"
+              "raw": "{\n  \"email\": \"submitter@example.com\",\n  \"password\": \"password123\"\n}"
             },
             "url": {
               "raw": "http://localhost:8000/api/auth/login",
@@ -80,36 +108,20 @@
           "name": "Resend Verification",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"test@gmail.com\"\n}"
-            },
-            "url": {
-              "raw": "http://localhost:8000/api/auth/resend-verification",
-              "protocol": "http",
-              "host": ["localhost"],
-              "port": "8000",
-              "path": ["api", "auth", "resend-verification"]
-            }
-          }
-        },
-        {
-          "name": "Refresh Token",
-          "request": {
-            "method": "POST",
             "header": [],
+            "description": "Queues a fresh verification email. The email is passed as a query parameter, not a JSON body.",
             "url": {
-              "raw": "http://localhost:8000/api/auth/refresh",
+              "raw": "http://localhost:8000/api/auth/resend-verification?email=submitter@example.com",
               "protocol": "http",
               "host": ["localhost"],
               "port": "8000",
-              "path": ["api", "auth", "refresh"]
+              "path": ["api", "auth", "resend-verification"],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "submitter@example.com"
+                }
+              ]
             }
           }
         },
@@ -126,18 +138,93 @@
               "path": ["api", "auth", "logout"]
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "Submissions",
+      "item": [
         {
-          "name": "Get Current User",
+          "name": "Create Submission",
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Requires an access_token cookie for a verified submitter account.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"FizzBuzz Review\",\n  \"description\": \"Please review the structure and readability.\",\n  \"code_content\": \"def fizz_buzz(n):\\n    for i in range(1, n + 1):\\n        if i % 15 == 0:\\n            print('FizzBuzz')\\n        elif i % 3 == 0:\\n            print('Fizz')\\n        elif i % 5 == 0:\\n            print('Buzz')\\n        else:\\n            print(i)\",\n  \"language\": \"python\"\n}"
+            },
             "url": {
-              "raw": "http://localhost:8000/api/auth/me",
+              "raw": "http://localhost:8000/api/submissions/",
               "protocol": "http",
               "host": ["localhost"],
               "port": "8000",
-              "path": ["api", "auth", "me"]
+              "path": ["api", "submissions", ""]
+            }
+          }
+        },
+        {
+          "name": "List My Submissions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Requires an access_token cookie for a verified submitter account.",
+            "url": {
+              "raw": "http://localhost:8000/api/submissions/me",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "submissions", "me"]
+            }
+          }
+        },
+        {
+          "name": "Get Submission By Id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Requires an access_token cookie for a verified submitter account.",
+            "url": {
+              "raw": "http://localhost:8000/api/submissions/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "submissions", "1"]
+            }
+          }
+        },
+        {
+          "name": "List Assigned To Reviewer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Requires an access_token cookie for a verified reviewer account.",
+            "url": {
+              "raw": "http://localhost:8000/api/submissions/assigned-to-me",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "submissions", "assigned-to-me"]
+            }
+          }
+        },
+        {
+          "name": "Complete Submission",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Requires an access_token cookie for a verified reviewer account.",
+            "url": {
+              "raw": "http://localhost:8000/api/submissions/1/complete",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8000",
+              "path": ["api", "submissions", "1", "complete"]
             }
           }
         }
