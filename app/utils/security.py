@@ -14,7 +14,7 @@ class TokenPayload(BaseModel):
     sub: str
     role: str
     token_type: str
-    exp: str
+    exp: int
 
 
 class InvalidTokenError(Exception):

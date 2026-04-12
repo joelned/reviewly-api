@@ -26,7 +26,7 @@ async def store_refresh_token(db: AsyncSession, user_id: int, token: str) -> Non
         + timedelta(days=settings.refresh_token_expire_days),
     )
 
-    await db.add(record)
+    db.add(record)
 
 
 async def register_user(
@@ -50,16 +50,16 @@ async def register_user(
         role=UserRole.REVIEWER if data.role == "reviewer" else UserRole.SUBMITTER,
     )
 
-    await db.add(user)
+    db.add(user)
     await db.flush()
 
-    await db.add(Profile(user_id=user.id, display_name=user.username))
+    db.add(Profile(user_id=user.id, display_name=user.username))
 
     code = await create_verification_code(db, user.id)
 
     await db.commit()
-
     await email_service.send_verification_code(user.email, user.username, code)
+
     return {"message": "Account created. Check your email for a verification code"}
 
 
@@ -121,8 +121,7 @@ async def resend_verification(
         raise HTTPException(status_code=400, detail="Email is already verified")
 
     code = await create_verification_code(db, user.id)
-    await db.commit()
-
     await email_service.send_verification_code(user.email, user.username, code)
+    await db.commit()
 
     return {"message": "A new verification code has been sent to your email"}
