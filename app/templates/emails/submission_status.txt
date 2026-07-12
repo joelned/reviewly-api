@@ -1,0 +1,14 @@
+Reviewly
+
+{{ heading }}
+
+{{ intro }}
+
+{{ primary_label }}: {{ primary_value }}
+{{ secondary_label }}: {{ secondary_value }}
+
+{{ status_text }}
+
+{{ note_text }}
+
+© 2026 Reviewly

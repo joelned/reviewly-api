@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{{ email_title }}{% endblock %}
+
+{% block eyebrow %}<div class="eyebrow">{{ eyebrow }}</div>{% endblock %}
+
+{% block heading %}<h1>{{ heading }}</h1>{% endblock %}
+
+{% block intro %}<p>{{ intro }}</p>{% endblock %}
+
+{% block content %}
+<div class="detail-block">
+    <p class="detail-label">{{ primary_label }}</p>
+    <p class="detail-value">{{ primary_value }}</p>
+</div>
+
+<div class="detail-block">
+    <p class="detail-label">{{ secondary_label }}</p>
+    <p class="detail-value">{{ secondary_value }}</p>
+</div>
+
+<div class="{{ status_class }}">
+    {{ status_text }}
+</div>
+
+<div class="{{ note_class }}">
+    {{ note_text }}
+</div>
+{% endblock %}
