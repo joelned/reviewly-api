@@ -10,6 +10,7 @@ from app.services.submission_service import (
     close_submission,
     get_reviewer_submissions,
     cancel_submission,
+    decline_submission,
 )
 from app.schemas.submissions import CreateSubmissionRequest, SubmissionResponse
 
@@ -70,4 +71,14 @@ async def cancel_single_submission(
     db: AsyncSession = Depends(get_db),
 ):
     submission = await cancel_submission(submission_id, db)
+    return submission
+
+
+@router.post("/{submission_id}/decline", response_model=SubmissionResponse)
+async def decline_single_submission(
+    submission_id: int,
+    current_user: User = Depends(require_reviewer),
+    db: AsyncSession = Depends(get_db),
+):
+    submission = await decline_submission(submission_id, db)
     return submission
