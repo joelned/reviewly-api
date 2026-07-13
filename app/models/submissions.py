@@ -6,10 +6,10 @@ import enum
 
 class SubmissionStatus(str, enum.Enum):
     PENDING = "pending"
-    REVIEW_REQUESTED = "review_requested"
-    IN_REVIEW = "in_review"
     COMPLETED = "completed"
-    REJECTED = "rejected"
+    DECLINED = "declined"
+    CANCELLED = "cancelled"
+    OPEN = "open"
 
 
 class Submission(Base, TimeStampMixin):

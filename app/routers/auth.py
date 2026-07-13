@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 from slowapi import Limiter
 from slowapi.util import get_remote_address
@@ -15,6 +15,7 @@ from app.schemas.auth import RegisterRequest, LoginRequest, VerifyEmailRequest
 from app.config import settings
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+limiter = Limiter(key_func=get_remote_address)
 
 in_production = settings.environment == "production"
 
@@ -41,7 +42,10 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str):
 
 
 @router.post("/register", status_code=201)
+@limiter.limit("3/minute")
+@limiter.limit("10/hour")
 async def register_route(
+    request: Request,
     payload: RegisterRequest,
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
@@ -60,7 +64,10 @@ async def verify_email_route(
 
 
 @router.post("/login")
+@limiter.limit("5/minute")
+@limiter.limit("20/hour")
 async def login_route(
+    request: Request,
     payload: LoginRequest,
     response: Response,
     background_tasks: BackgroundTasks,
