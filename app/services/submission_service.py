@@ -42,11 +42,11 @@ async def list_submissions(db: AsyncSession, submitter_id: int) -> list[Submissi
 
     except SQLAlchemyError:
         raise HTTPException(
-            status_code=500, detail="Database error occured while fetching submissions"
+            status_code=500, detail="Database error occurred while fetching submissions"
         )
 
 
-async def get_submission(submission_id: int, db: AsyncSession) -> Submission:
+async def get_submission(db: AsyncSession, submission_id: int) -> Submission:
     submission = await db.get(Submission, submission_id)
 
     if not submission:
@@ -55,7 +55,7 @@ async def get_submission(submission_id: int, db: AsyncSession) -> Submission:
     return submission
 
 
-async def close_submission(submission_id: int, db: AsyncSession) -> Submission:
+async def close_submission(db: AsyncSession, submission_id: int) -> Submission:
     submission = await db.get(Submission, submission_id)
 
     if not submission:
@@ -69,23 +69,24 @@ async def close_submission(submission_id: int, db: AsyncSession) -> Submission:
 
 
 async def get_reviewer_submissions(
-    reviewer_id: int, db: AsyncSession
+    db: AsyncSession, reviewer_id: int
 ) -> list[Submission]:
-    result = await db.execute(
-        select(Submission).where(
-            Submission.reviewer_id == reviewer_id,
-            Submission.status == SubmissionStatus.PENDING,
+    try:
+        result = await db.execute(
+            select(Submission).where(
+                Submission.reviewer_id == reviewer_id,
+                Submission.status == SubmissionStatus.PENDING,
+            )
         )
-    )
-    submissions = list(result.scalars().all())
+        return list(result.scalars().all())
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=500,
+            detail="Database error occurred while fetching reviewer submissions",
+        )
 
-    if not submissions:
-        raise HTTPException(status_code=404, detail="No submissions for this reviewer")
 
-    return submissions
-
-
-async def cancel_submission(submission_id: int, db: AsyncSession) -> Submission:
+async def cancel_submission(db: AsyncSession, submission_id: int) -> Submission:
     submission = await db.get(Submission, submission_id)
 
     if not submission:
@@ -97,7 +98,7 @@ async def cancel_submission(submission_id: int, db: AsyncSession) -> Submission:
     return submission
 
 
-async def decline_submission(submission_id: int, db: AsyncSession) -> Submission:
+async def decline_submission(db: AsyncSession, submission_id: int) -> Submission:
     submission = await db.get(Submission, submission_id)
 
     if not submission:

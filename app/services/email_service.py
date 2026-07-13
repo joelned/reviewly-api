@@ -38,7 +38,7 @@ class EmailService:
 
         background_tasks.add_task(self._send_email_task(params))
 
-    async def _send_email_task(params):
+    async def _send_email_task(self, params):
         try:
             await resend.Emails.send_async(params)
             logger.info(
@@ -59,7 +59,9 @@ class EmailService:
         template = env.get_template(template_name)
         return template.render(**kwargs)
 
-    async def send_verification_code(self, to_email: str, username: str, code: str):
+    async def send_verification_code(
+        self, to_email: str, username: str, code: str, background_tasks: BackgroundTasks
+    ):
         html_content = self._render(
             "verification_code.html",
             username=username,
@@ -77,6 +79,7 @@ class EmailService:
             subject="Your verification code - Reviewly",
             html_content=html_content,
             text_content=text_content,
+            background_tasks=background_tasks,
         )
 
     def _build_submission_status_context(
@@ -142,19 +145,21 @@ class EmailService:
         submitter_name: str,
         submission_title: str,
         reviewer_name: str,
+        background_tasks: BackgroundTasks,
     ):
         context = self._build_submission_status_context(
             "accepted", submitter_name, submission_title, reviewer_name
         )
 
         html_content = self._render("submission_status.html", **context)
-        text_content = self.render("submission_status.txt", **context)
+        text_content = self._render("submission_status.txt", **context)
 
         self._queue_email(
             to_email=to_email,
             subject=f"Your submission was accepted by {reviewer_name} - Reviewly",
             html_content=html_content,
             text_content=text_content,
+            background_tasks=background_tasks,
         )
 
     async def send_submission_declined_email(
@@ -163,6 +168,7 @@ class EmailService:
         submitter_name: str,
         submission_title: str,
         reviewer_name: str,
+        background_tasks: BackgroundTasks,
     ):
         context = self._build_submission_status_context(
             "declined", submitter_name, submission_title, reviewer_name
@@ -176,6 +182,7 @@ class EmailService:
             subject=f"Your submission was declined by {reviewer_name} - Reviewly",
             html_content=html_content,
             text_content=text_content,
+            background_tasks=background_tasks,
         )
 
     async def send_submission_canceled_by_submitter_email(
@@ -184,6 +191,7 @@ class EmailService:
         reviewer_name: str,
         submission_title: str,
         submitter_name: str,
+        background_tasks: BackgroundTasks,
     ):
         context = self._build_submission_status_context(
             "canceled", submitter_name, submission_title, reviewer_name
@@ -197,4 +205,5 @@ class EmailService:
             subject=f"Submission canceled by {submitter_name} - Reviewly",
             html_content=html_content,
             text_content=text_content,
+            background_tasks=background_tasks,
         )
