@@ -36,7 +36,7 @@ class EmailService:
             "text": text_content,
         }
 
-        background_tasks.add_task(self._send_email_task(params))
+        background_tasks.add_task(self._send_email_task, params)
 
     async def _send_email_task(self, params):
         try:
