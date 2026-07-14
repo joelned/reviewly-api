@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from fastapi import HTTPException
+from fastapi import HTTPException, BackgroundTasks
 from datetime import datetime, timedelta, timezone
 
 from app.models.user import User, UserRole, RefreshToken, hash_token
@@ -30,7 +30,10 @@ async def store_refresh_token(db: AsyncSession, user_id: int, token: str) -> Non
 
 
 async def register_user(
-    db: AsyncSession, data: RegisterRequest, email_service: EmailService
+    db: AsyncSession,
+    data: RegisterRequest,
+    email_service: EmailService,
+    background_tasks: BackgroundTasks,
 ) -> dict:
     existing_email = await db.execute(select(User).where(User.email == data.email))
     if existing_email.scalar_one_or_none():
@@ -58,7 +61,9 @@ async def register_user(
     code = await create_verification_code(db, user.id)
 
     await db.commit()
-    await email_service.send_verification_code(user.email, user.username, code)
+    await email_service.send_verification_code(
+        user.email, user.username, code, background_tasks
+    )
 
     return {"message": "Account created. Check your email for a verification code"}
 
