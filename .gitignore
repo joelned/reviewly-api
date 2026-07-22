@@ -46,3 +46,9 @@ dist/
 *.egg-info/
 
 test_models.py
+
+# Session context notes (developer reference only, not part of the project)
+.notes/
+
+# Project plan (developer reference only, not part of the project)
+PLAN.md
