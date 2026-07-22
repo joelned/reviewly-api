@@ -1,16 +1,18 @@
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
-from fastapi import HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import HTTPException, BackgroundTasks
 from app.services.auth_service import register_user, login
 from app.schemas.auth import RegisterRequest, LoginRequest
 
 
 @pytest.mark.asyncio
 async def test_register_duplicate_email():
-    db = AsyncMock()
+    db = AsyncMock(spec=AsyncSession)
     email_service = MagicMock()
 
     existing_user = MagicMock()
+    background_tasks = MagicMock(spec=BackgroundTasks)
 
     mock_result = MagicMock()
     mock_result.scalar_one_or_none = MagicMock(return_value=existing_user)
@@ -25,7 +27,7 @@ async def test_register_duplicate_email():
     )
 
     with pytest.raises(HTTPException) as exc:
-        await register_user(db, payload, email_service)
+        await register_user(db, payload, email_service, background_tasks)
 
     assert exc.value.status_code == 400
     assert "email" in exc.value.detail.lower()
@@ -38,10 +40,11 @@ async def test_register_duplicate_email():
 
 @pytest.mark.asyncio
 async def test_register_duplicate_username():
-    db = AsyncMock()
+    db = AsyncMock(spec=AsyncSession)
     email_service = MagicMock()
 
     existing_username = MagicMock()
+    background_tasks = MagicMock(spec=BackgroundTasks)
 
     mock_no_result = MagicMock()
     mock_no_result.scalar_one_or_none = MagicMock(return_value=None)
@@ -59,7 +62,7 @@ async def test_register_duplicate_username():
     )
 
     with pytest.raises(HTTPException) as exc:
-        await register_user(db, payload, email_service)
+        await register_user(db, payload, email_service, background_tasks)
 
     assert exc.value.status_code == 400
     assert "username" in exc.value.detail.lower()
@@ -72,8 +75,10 @@ async def test_register_duplicate_username():
 
 @pytest.mark.asyncio
 async def test_register_user_success():
-    db = AsyncMock()
+    db = AsyncMock(spec=AsyncSession)
     email_service = AsyncMock()
+
+    background_tasks = MagicMock(spec=BackgroundTasks)
 
     mock_result = MagicMock()
     mock_result.scalar_one_or_none = MagicMock(return_value=None)
@@ -92,7 +97,7 @@ async def test_register_user_success():
         new_callable=AsyncMock,
         return_value="123456",
     ):
-        result = await register_user(db, payload, email_service)
+        result = await register_user(db, payload, email_service, background_tasks)
 
     assert (
         result["message"] == "Account created. Check your email for a verification code"
@@ -104,9 +109,11 @@ async def test_register_user_success():
 
 @pytest.mark.asyncio
 async def test_login_user_unauthorized():
-    db = AsyncMock()
+    db = AsyncMock(spec=AsyncSession)
     email_service = MagicMock()
     existing_user = MagicMock()
+
+    background_tasks = MagicMock(spec=BackgroundTasks)
 
     mock_result = MagicMock()
     mock_result.scalar_one_or_none = MagicMock(return_value=existing_user)
@@ -119,7 +126,7 @@ async def test_login_user_unauthorized():
         with patch("app.utils.security.create_access_token") as mock_access:
             with patch("app.utils.security.create_refresh_token") as mock_refresh:
                 with pytest.raises(HTTPException) as exc:
-                    await login(db, payload, email_service)
+                    await login(db, payload, email_service, background_tasks)
 
     assert exc.value.status_code == 401
 
@@ -130,8 +137,10 @@ async def test_login_user_unauthorized():
 
 @pytest.mark.asyncio
 async def test_login_user_successful():
-    db = AsyncMock()
+    db = AsyncMock(spec=AsyncSession)
     email_service = MagicMock()
+
+    background_tasks = MagicMock(spec=BackgroundTasks)
 
     existing_user = MagicMock()
     existing_user.id = 1
@@ -155,6 +164,6 @@ async def test_login_user_successful():
                 new_callable=AsyncMock,
                 return_value="12345abcde",
             ):
-                await login(db, payload, email_service)
+                await login(db, payload, email_service, background_tasks)
 
     db.commit.assert_called_once()

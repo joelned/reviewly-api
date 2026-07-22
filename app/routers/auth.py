@@ -50,8 +50,8 @@ async def register_route(
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ):
-    email_service = EmailService(background_tasks)
-    return await register_user(db, payload, email_service)
+    email_service = EmailService()
+    return await register_user(db, payload, email_service, background_tasks)
 
 
 @router.post("/verify-email")
@@ -73,8 +73,8 @@ async def login_route(
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ):
-    email_service = EmailService(background_tasks)
-    tokens = await login(db, payload, email_service)
+    email_service = EmailService()
+    tokens = await login(db, payload, email_service, background_tasks)
     set_auth_cookies(response, tokens.access_token, tokens.refresh_token)
     return {"message": "Logged in successfully"}
 
@@ -83,8 +83,8 @@ async def login_route(
 async def resend_verification_code_route(
     email: str, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)
 ):
-    email_service = EmailService(background_tasks)
-    await resend_verification(db, email, email_service)
+    email_service = EmailService()
+    await resend_verification(db, email, email_service, background_tasks)
 
 
 @router.post("/logout")

@@ -69,7 +69,10 @@ async def register_user(
 
 
 async def login(
-    db: AsyncSession, login_request: LoginRequest, email_service: EmailService
+    db: AsyncSession,
+    login_request: LoginRequest,
+    email_service: EmailService,
+    background_tasks: BackgroundTasks,
 ) -> TokenResponse:
 
     existing = await db.execute(select(User).where(User.email == login_request.email))
@@ -84,7 +87,9 @@ async def login(
     if not user.is_verified:
         code = await create_verification_code(db, user.id)
         await db.commit()
-        await email_service.send_verification_code(user.email, user.username, code)
+        await email_service.send_verification_code(
+            user.email, user.username, code, background_tasks
+        )
         raise HTTPException(
             status_code=403,
             detail="Your email address is not verified. A new code has been sent",
@@ -112,7 +117,10 @@ async def verify_email(db: AsyncSession, email: str, code: str) -> TokenResponse
 
 
 async def resend_verification(
-    db: AsyncSession, email: str, email_service: EmailService
+    db: AsyncSession,
+    email: str,
+    email_service: EmailService,
+    background_tasks: BackgroundTasks,
 ) -> dict:
     result = await db.execute(select(User).where(User.email == email))
     user = result.scalar_one_or_none()
@@ -126,7 +134,9 @@ async def resend_verification(
         raise HTTPException(status_code=400, detail="Email is already verified")
 
     code = await create_verification_code(db, user.id)
-    await email_service.send_verification_code(user.email, user.username, code)
+    await email_service.send_verification_code(
+        user.email, user.username, code, background_tasks
+    )
     await db.commit()
 
     return {"message": "A new verification code has been sent to your email"}
