@@ -202,7 +202,7 @@ async def test_close_submission_not_found():
     db.get = AsyncMock(return_value=None)
 
     with pytest.raises(HTTPException) as exc:
-        await close_submission(db, submission_id=1)
+        await close_submission(db, submission_id=1, current_user_id=1)
 
     db.get.assert_called_once()
     db.commit.assert_not_called()
@@ -226,7 +226,7 @@ async def test_close_submission_success():
 
     db.get = AsyncMock(return_value=submission)
 
-    result = await close_submission(db, submission_id=101)
+    result = await close_submission(db, submission_id=101, current_user_id=102)
 
     db.get.assert_called_once_with(Submission, 101)
     db.commit.assert_called_once()
@@ -312,7 +312,7 @@ async def test_cancel_submission_not_found():
     db.get = AsyncMock(return_value=None)
 
     with pytest.raises(HTTPException) as exc:
-        await cancel_submission(db, submission_id=1)
+        await cancel_submission(db, submission_id=1, current_user_id=1)
 
     db.commit.assert_not_called()
     assert exc.value.status_code == 404
@@ -334,7 +334,7 @@ async def test_cancel_submission_success():
 
     db.get = AsyncMock(return_value=submission)
 
-    result = await cancel_submission(db, submission_id=101)
+    result = await cancel_submission(db, submission_id=101, current_user_id=101)
 
     db.commit.assert_called_once()
     db.refresh.assert_called_once_with(submission)
@@ -348,7 +348,7 @@ async def test_decline_submission_not_found():
     db.get = AsyncMock(return_value=None)
 
     with pytest.raises(HTTPException) as exc:
-        await decline_submission(db, submission_id=1)
+        await decline_submission(db, submission_id=1, current_user_id=1)
 
     db.commit.assert_not_called()
     assert exc.value.status_code == 404
@@ -366,11 +366,12 @@ async def test_decline_submission_success():
         language="javascript",
         status="pending",
         submitter_id=101,
+        reviewer_id=101,
     )
 
     db.get = AsyncMock(return_value=submission)
 
-    result = await decline_submission(db, submission_id=101)
+    result = await decline_submission(db, submission_id=101, current_user_id=101)
 
     db.commit.assert_called_once()
     db.refresh.assert_called_once_with(submission)
