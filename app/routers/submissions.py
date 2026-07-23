@@ -60,7 +60,7 @@ async def complete_submission(
     current_user: User = Depends(require_reviewer),
     db: AsyncSession = Depends(get_db),
 ):
-    submission = await close_submission(submission_id, db)
+    submission = await close_submission(db, submission_id, current_user.id)
     return submission
 
 
@@ -70,7 +70,7 @@ async def cancel_single_submission(
     current_user: User = Depends(require_submitter),
     db: AsyncSession = Depends(get_db),
 ):
-    submission = await cancel_submission(submission_id, db)
+    submission = await cancel_submission(db, submission_id, current_user.id)
     return submission
 
 
@@ -80,5 +80,5 @@ async def decline_single_submission(
     current_user: User = Depends(require_reviewer),
     db: AsyncSession = Depends(get_db),
 ):
-    submission = await decline_submission(submission_id, db)
+    submission = await decline_submission(db, submission_id, current_user.id)
     return submission

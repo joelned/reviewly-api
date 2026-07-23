@@ -11,6 +11,11 @@ class Settings(BaseSettings):
     resend_api_key: str
     resend_from_email: str
     environment: str = "development"
+    allowed_origins: str
+    github_client_id: str = ""
+    github_client_secret: str = ""
+    stripe_api_key: str = ""
+    stripe_webhook_secret: str = ""
 
     model_config = {"env_file": ".env"}
 
